@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Dictation Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <strong>Dictation Studio</strong>
+          <span>Personal practice tool</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-button active" data-view="library-view">
+          <span>01</span> Library
+        </button>
+        <button class="nav-button" data-view="add-material-view">
+          <span>02</span> Add Material
+        </button>
+        <button class="nav-button" data-view="import-view">
+          <span>03</span> Import
+        </button>
+        <button class="nav-button" data-view="practice-view">
+          <span>04</span> Practice
+        </button>
+        <button class="nav-button" data-view="review-queue-view">
+          <span>05</span> Review Queue
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Local-first</strong>
+          <p>Your saved library stays in this browser.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ENGLISH LISTENING</p>
+          <h1 id="page-title">Library</h1>
+        </div>
+        <div id="server-status" class="server-status checking">Checking extractor…</div>
+      </header>
+
+      <section id="library-view" class="view active-view">
+        <div class="stat-grid">
+          <article class="stat-card">
+            <span>Total items</span>
+            <strong id="stat-total">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Words</span>
+            <strong id="stat-words">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Expressions</span>
+            <strong id="stat-expressions">0</strong>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SAVED MATERIAL</p>
+              <h2>Your library</h2>
+            </div>
+            <div class="button-row">
+              <button id="export-json" class="button secondary">Export JSON</button>
+              <button id="export-csv" class="button secondary">Export CSV</button>
+              <button id="export-backup" class="button secondary">Export full backup</button>
+              <button id="restore-backup" class="button secondary">Restore full backup</button>
+              <input id="restore-backup-input" class="hidden" type="file" accept=".json,application/json" />
+              <button id="delete-library-selected" class="button danger">Delete selected</button>
+            </div>
+          </div>
+
+          <div class="filters library-filters">
+            <label class="field wide-field">
+              <span>Search</span>
+              <input id="library-search" type="search" placeholder="Search text, pronunciation, meaning, or example…" />
+            </label>
+            <label class="field">
+              <span>Type</span>
+              <select id="library-type-filter">
+                <option value="">All types</option>
+                <option value="Word">Word</option>
+                <option value="Expression">Expression</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="check-cell"><input id="library-select-all" type="checkbox" aria-label="Select all visible items" /></th>
+                  <th>Text</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody id="library-table-body"></tbody>
+            </table>
+            <div id="library-empty" class="empty-state">
+              <strong>No saved items yet.</strong>
+              <p>Add material directly or import a file to build your dictation library.</p>
+              <div class="button-row centered-row">
+                <button class="button primary jump-to-add-material">Add material</button>
+                <button class="button secondary jump-to-import">Open import</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="add-material-view" class="view">
+        <div class="manual-entry-grid">
+          <form id="manual-entry-form" class="panel manual-entry-form" novalidate>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">DIRECT ENTRY</p>
+                <h2>Add material</h2>
+                <p class="muted-text">Save a word or expression directly to your library.</p>
+              </div>
+            </div>
+
+            <div class="manual-form-body">
+              <label class="field">
+                <span>Type</span>
+                <select id="manual-type">
+                  <option value="Word">Word</option>
+                  <option value="Expression">Expression</option>
+                </select>
+              </label>
+
+              <fieldset class="manual-field-group">
+                <legend>Text</legend>
+                <div class="manual-text-grid">
+                  <label class="field">
+                    <span>Main text <em>required</em></span>
+                    <input id="manual-text" type="text" autocomplete="off" placeholder="e.g. nationality" required />
+                  </label>
+                  <label id="manual-pronunciation-field" class="field">
+                    <span>Pronunciation <em>optional</em></span>
+                    <input id="manual-pronunciation" type="text" autocomplete="off" placeholder="e.g. ˌnæʃəˈnæləti" />
+                  </label>
+                </div>
+              </fieldset>
+
+              <label class="field">
+                <span>Simple English Meaning <em>required</em></span>
+                <textarea id="manual-meaning" rows="4" placeholder="Explain the meaning in simple English." required></textarea>
+              </label>
+
+              <label class="field">
+                <span>English Example <em>optional</em></span>
+                <textarea id="manual-example" rows="4" placeholder="Write an English example."></textarea>
+              </label>
+
+              <div id="manual-entry-status" class="notice hidden" role="status" aria-live="polite"></div>
+
+              <div class="button-row manual-actions">
+                <button type="submit" class="button primary">Save</button>
+                <button id="manual-save-another" type="button" class="button secondary">Save and add another</button>
+                <button id="manual-clear" type="button" class="button secondary">Clear</button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="panel manual-preview" aria-live="polite">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="eyebrow">LIVE PREVIEW</p>
+                <h2>Library entry</h2>
+              </div>
+            </div>
+            <div class="preview-card">
+              <p><strong>Text:</strong> <span id="manual-preview-text" class="preview-placeholder">Your material</span> <span id="manual-preview-pronunciation"></span></p>
+              <p><strong>Meaning:</strong> <span id="manual-preview-meaning" class="preview-placeholder">Your simple English meaning</span></p>
+              <p><strong>Example:</strong> <span id="manual-preview-example" class="preview-placeholder">Your English example</span></p>
+            </div>
+            <p class="preview-note">Pronunciation is stored separately from the main text.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="import-view" class="view">
+        <div class="import-grid">
+          <div class="panel upload-panel">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="eyebrow">STEP 1</p>
+                <h2>Add source material</h2>
+              </div>
+            </div>
+
+            <label id="drop-zone" class="drop-zone">
+              <input id="file-input" type="file" accept=".txt,.csv,.json,.docx,.pdf,.xlsx,.xls" />
+              <div class="upload-icon">↑</div>
+              <strong>Drop a file here or choose a file</strong>
+              <span>TXT, CSV, JSON, DOCX, PDF, XLSX</span>
+            </label>
+
+            <div class="or-divider"><span>or paste text</span></div>
+
+            <label class="field">
+              <span>Text to extract</span>
+              <textarea id="paste-input" rows="10" placeholder="Put one word or expression on each line…"></textarea>
+            </label>
+
+            <button id="extract-pasted-text" class="button primary full-width">Extract pasted text</button>
+          </div>
+
+          <div class="panel options-panel">
+            <div class="panel-heading compact-heading">
+              <div>
+                <p class="eyebrow">STEP 2</p>
+                <h2>Extraction settings</h2>
+              </div>
+            </div>
+
+            <div class="option-stack">
+              <label class="toggle-row">
+                <input id="option-words" type="checkbox" checked />
+                <span><strong>Extract words</strong><small>Keep standalone one-word entries.</small></span>
+              </label>
+              <label class="toggle-row">
+                <input id="option-expressions" type="checkbox" checked />
+                <span><strong>Extract expressions</strong><small>Keep standalone entries containing two or more words.</small></span>
+              </label>
+              <label class="toggle-row">
+                <input id="option-dedupe" type="checkbox" checked />
+                <span><strong>Remove duplicates</strong><small>Compare new results with the saved library.</small></span>
+              </label>
+            </div>
+
+            <div class="info-box">
+              <strong>Classification logic</strong>
+              <p>One English word becomes a Word. Two or more words become an Expression. Entries are never split into component words.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="import-status" class="notice hidden"></div>
+
+        <div id="review-panel" class="panel hidden">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">STEP 3</p>
+              <h2>Review extracted items</h2>
+              <p id="review-summary" class="muted-text"></p>
+            </div>
+            <div class="button-row">
+              <button id="review-select-all" class="button secondary">Select all</button>
+              <button id="review-select-none" class="button secondary">Select none</button>
+              <button id="save-reviewed" class="button primary">Save selected</button>
+            </div>
+          </div>
+
+          <div class="review-filters">
+            <button class="filter-chip active" data-review-filter="All">All <span id="review-count-all">0</span></button>
+            <button class="filter-chip" data-review-filter="Word">Words <span id="review-count-word">0</span></button>
+            <button class="filter-chip" data-review-filter="Expression">Expressions <span id="review-count-expression">0</span></button>
+          </div>
+
+          <div class="review-unsaved-warning" role="note">
+            These extracted items are not saved yet. Refreshing the page will remove them.
+          </div>
+
+          <div class="table-wrap review-table-wrap">
+            <table class="review-table">
+              <thead>
+                <tr>
+                  <th class="check-cell"></th>
+                  <th>Text</th>
+                  <th>Type</th>
+                  <th>Pronunciation</th>
+                  <th>Meaning</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody id="review-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="practice-view" class="view">
+        <div class="panel practice-review-summary">
+          <div>
+            <p class="eyebrow">SCHEDULED REVIEW</p>
+            <h2>Review summary</h2>
+          </div>
+          <div class="review-summary-stats">
+            <p>Due for review now: <strong id="practice-review-due-now">0</strong> items</p>
+            <p>Due today: <strong id="practice-review-due-today">0</strong> items</p>
+            <p>Due tomorrow: <strong id="practice-review-due-tomorrow">0</strong> items</p>
+            <p>Next scheduled review: <strong id="practice-next-review">No review scheduled</strong></p>
+          </div>
+          <button id="practice-due-items" class="button primary">Practise due items</button>
+        </div>
+
+        <div id="practice-recovery" class="panel recovery-card hidden">
+          <p class="eyebrow">UNFINISHED PRACTICE</p>
+          <h2>You have an unfinished practice session.</h2>
+          <p id="recovery-summary" class="muted-text"></p>
+          <div class="button-row">
+            <button id="resume-session" class="button primary">Resume session</button>
+            <button id="start-new-session" class="button secondary">Start a new session</button>
+            <button id="discard-session" class="button secondary">Discard session</button>
+          </div>
+        </div>
+
+        <div id="practice-builder" class="panel practice-builder">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SESSION BUILDER</p>
+              <h2>Choose what to practise</h2>
+            </div>
+          </div>
+
+          <div class="builder-grid">
+            <fieldset class="settings-group">
+              <legend>Practice scope</legend>
+              <label class="radio-row"><input type="radio" name="scope" value="all" checked /><span><strong>All saved items</strong><small>Use the full library.</small></span></label>
+              <label class="radio-row"><input type="radio" name="scope" value="topic" /><span><strong>One topic</strong><small>For example, work, travel, or education.</small></span></label>
+              <label class="radio-row"><input type="radio" name="scope" value="meaning" /><span><strong>Similar meanings</strong><small>Practise a meaning group such as increase or preference.</small></span></label>
+              <label class="radio-row"><input type="radio" name="scope" value="source" /><span><strong>One source</strong><small>Use items from one uploaded file.</small></span></label>
+            </fieldset>
+
+            <div class="settings-group">
+              <h3>Scope details</h3>
+              <label class="field">
+                <span>Topic</span>
+                <select id="practice-topic"><option value="">Choose a topic</option></select>
+              </label>
+              <label class="field">
+                <span>Meaning group</span>
+                <select id="practice-meaning"><option value="">Choose a meaning group</option></select>
+              </label>
+              <label class="field">
+                <span>Source</span>
+                <select id="practice-source"><option value="">Choose a source</option></select>
+              </label>
+            </div>
+
+            <fieldset class="settings-group">
+              <legend>Item types</legend>
+              <label class="check-row"><input id="practice-type-word" type="checkbox" checked /><span>Words</span></label>
+              <label class="check-row"><input id="practice-type-expression" type="checkbox" checked /><span>Expressions</span></label>
+              <p class="group-note">Types can be mixed in the same session.</p>
+            </fieldset>
+
+            <div class="settings-group">
+              <h3>Session settings</h3>
+              <label class="field">
+                <span>Number of questions</span>
+                <input id="practice-count" type="number" min="1" max="100" value="20" />
+              </label>
+              <label class="field">
+                <span>Order</span>
+                <select id="practice-order">
+                  <option value="random">Random</option>
+                  <option value="saved">Saved order</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Voice speed</span>
+                <input id="voice-rate" type="range" min="0.5" max="1.2" step="0.05" value="0.85" />
+                <output id="voice-rate-output">0.85×</output>
+              </label>
+            </div>
+          </div>
+
+          <div id="practice-match-count" class="match-count">0 matching items</div>
+          <button id="start-practice" class="button primary large-button">Start dictation</button>
+        </div>
+
+        <div id="practice-session" class="panel practice-session hidden">
+          <div class="session-topline">
+            <button id="end-session" class="text-button">← End session</button>
+            <div id="session-progress">Question 1 of 20</div>
+            <div id="session-score">0 correct</div>
+          </div>
+
+          <div class="prompt-card">
+            <span id="session-type" class="type-badge">Expression</span>
+            <button id="play-audio" class="audio-button" aria-label="Play audio">
+              <span>▶</span>
+              Play audio
+            </button>
+            <p>Type exactly what you hear.</p>
+          </div>
+
+          <label class="answer-field">
+            <span>Your answer</span>
+            <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </label>
+          <p class="keyboard-hint"><kbd>Enter</kbd>: check / next <span aria-hidden="true">·</span> <kbd>Esc</kbd>: skip <span aria-hidden="true">·</span> <kbd>Ctrl</kbd>: replay</p>
+
+          <div id="answer-feedback" class="answer-feedback hidden"></div>
+
+          <div class="session-actions">
+            <button id="replay-audio" class="button secondary">Replay</button>
+            <button id="reveal-answer" class="button secondary">Reveal answer</button>
+            <button id="check-answer" class="button primary">Check answer</button>
+            <button id="next-question" class="button primary hidden">Next question</button>
+          </div>
+        </div>
+
+        <div id="session-complete" class="panel completion-card hidden">
+          <p class="eyebrow">SESSION COMPLETE</p>
+          <h2 id="completion-title">Practice finished</h2>
+          <strong id="completion-score">0 / 0</strong>
+          <p id="completion-message"></p>
+          <div id="mistake-round-actions" class="mistake-round-actions hidden">
+            <strong id="mistake-round-summary">You have 0 incorrect items.</strong>
+            <div class="button-row centered-row">
+              <button id="review-mistakes-now" class="button primary">Review mistakes now</button>
+              <button id="review-mistakes-later" class="button secondary">Review later</button>
+              <button id="finish-practice" class="button secondary">Finish</button>
+            </div>
+          </div>
+          <div class="button-row centered-row">
+            <button id="restart-practice" class="button secondary">Use same settings</button>
+            <button id="return-builder" class="button primary">Change settings</button>
+          </div>
+        </div>
+
+        <div id="practice-history-panel" class="panel practice-history-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PRACTICE RECORDS</p>
+              <h2>Completed sessions</h2>
+            </div>
+            <div class="history-heading-actions">
+              <strong id="practice-history-count" class="history-count">0 sessions</strong>
+              <button id="clear-practice-history" class="text-button danger-text" type="button">Clear all history</button>
+            </div>
+          </div>
+          <div id="practice-history-list" class="practice-history-list"></div>
+          <div id="practice-history-empty" class="history-empty">Completed sessions will appear here.</div>
+        </div>
+      </section>
+
+      <section id="review-queue-view" class="view">
+        <div class="analytics-grid">
+          <article class="stat-card"><span>Currently due</span><strong id="analytics-due-now">0</strong></article>
+          <article class="stat-card"><span>Due within 7 days</span><strong id="analytics-next-seven">0</strong></article>
+          <article class="stat-card"><span>Repeatedly failing</span><strong id="analytics-failing">0</strong></article>
+          <article class="stat-card"><span>Mastered reviews</span><strong id="analytics-mastered">0</strong></article>
+          <article class="stat-card"><span>Average review stage</span><strong id="analytics-average-stage">0.0 / 5</strong></article>
+        </div>
+
+        <div class="panel review-queue-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">MISTAKE REVIEW</p>
+              <h2>Scheduled Review Queue</h2>
+              <p class="muted-text">Incorrect, skipped, and revealed items follow a visible review schedule.</p>
+            </div>
+            <div class="button-row">
+              <button id="backfill-review-queue" class="button secondary">Add past mistakes to review</button>
+              <button class="button primary" data-view-action="practise-due">Practise due items</button>
+            </div>
+          </div>
+          <div id="review-queue-groups"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="library-row-template">
+    <tr>
+      <td class="check-cell"><input class="library-row-check" type="checkbox" /></td>
+      <td>
+        <div class="item-text-line"><span class="item-text"></span> <span class="item-pronunciation"></span></div>
+        <div class="item-subline item-simple-meaning"></div>
+        <div class="item-subline item-example"></div>
+        <div class="item-subline item-learning-stats"></div>
+      </td>
+      <td><span class="table-badge item-type"></span></td>
+    </tr>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

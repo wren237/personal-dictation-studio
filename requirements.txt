@@ -1,0 +1,2 @@
+# Optional: only needed for importing PDF files.
+pypdf>=5.0,<6.0
