@@ -70,3 +70,91 @@ An unfinished session can be resumed after refresh, including the current typed 
 Incorrect, skipped, and revealed answers are added to the Review Queue immediately using their existing Library IDs. Correct review answers advance through these intervals: 1 day, 3 days, 7 days, 14 days, and 30 days. Completing Stage 5 marks the item as mastered; a failed review resets it to Stage 0 and makes it due now.
 
 The Practice page shows current review counts and can start a scheduled-review session. The Review Queue page groups due, upcoming, and mastered items and includes review analytics. Full backup restore merges by item and session ID, preserves records not present in the backup, and supplies safe defaults for older backups without review fields.
+
+## How to Run
+
+### Requirements
+
+- Python 3
+- A modern web browser
+
+### Download the Project
+
+You can download the project directly from GitHub:
+
+1. Click **Code**.
+2. Click **Download ZIP**.
+3. Unzip the downloaded file.
+
+Alternatively, clone the repository with Git:
+
+```bash
+git clone https://github.com/Wren237/personal-dictation-studio.git
+cd personal-dictation-studio
+```
+
+### Install Dependencies
+
+Open Terminal or Command Prompt inside the project folder and run:
+
+```bash
+pip3 install -r requirements.txt
+```
+
+On Windows, you may need to use:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Start the Tool
+
+Run:
+
+```bash
+python3 server.py
+```
+
+On Windows, use:
+
+```bash
+python server.py
+```
+
+When the server starts, you should see:
+
+```text
+Personal Dictation Studio is running at http://127.0.0.1:8000
+```
+
+Open the following address in your browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Quick Start
+
+- macOS: double-click `start.command`
+- Windows: double-click `start.bat`
+
+Keep the Terminal or Command Prompt window open while using the tool.
+
+To stop the server, press:
+
+```text
+Control + C
+```
+
+### Local Data
+
+Your imported materials, practice progress, history, analytics, and review schedule are stored locally in your browser.
+
+To keep your data:
+
+- continue using the same browser;
+- continue opening the tool at `http://127.0.0.1:8000`;
+- do not clear the browser's site data;
+- export a backup regularly.
+
+Your personal learning data is not uploaded to GitHub.
